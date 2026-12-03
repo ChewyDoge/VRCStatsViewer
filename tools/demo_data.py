@@ -91,9 +91,13 @@ def picture(path, seed, label, world=False):
         for depth, shade in ((70, 0.55), (92, 0.3)):
             pts = [(0, 128)] + [(x, depth + int(14 * r.random()) - 7) for x in range(0, 129, 16)] + [(128, 128)]
             d.polygon(pts, fill=tuple(int(c * shade) for c in a))
-    else:
-        d.ellipse([34, 30, 94, 90], fill=(255, 255, 255))
-        d.text((58, 52), label[:1].upper(), fill=a)
+    else:  # a big initial, like a placeholder profile picture
+        try:
+            from PIL import ImageFont
+            font = ImageFont.load_default(size=72)
+        except (ImportError, TypeError):
+            font = None
+        d.text((64, 66), label[:1].upper(), fill=(255, 255, 255), font=font, anchor='mm' if font else None)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.save(path)
     return True

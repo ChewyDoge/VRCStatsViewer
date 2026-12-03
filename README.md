@@ -1,103 +1,94 @@
-# VRCStatsViewer
+<h1 align="center">VRCStatsViewer</h1>
 
-Your VRChat history as a personal stats page with animated reviews, built from files that are **already on your PC**.
-Nothing is uploaded anywhere.
+<p align="center"><b>Your VRChat life as a stats page and a year-in-review story.</b><br>
+Hours, worlds, friends, eras and habits, built from files already on your PC. Nothing is uploaded.</p>
 
-![Overview and eras](docs/screenshots/overview.png)
+<p align="center"><a href="../../releases/latest"><b>⬇ Download for Windows</b></a></p>
 
-*Screenshots use the invented demo history from `tools/demo_data.py`. No real players or worlds are shown.*
+![The stats page](docs/screenshots/overview.png)
 
-## What you get
+<p align="center"><sub>All screenshots use an invented demo player. No real people or worlds are shown.</sub></p>
 
-- **Overview**: hours per week, a play-time heatmap, favourite worlds, instance types, headsets, crashes, videos, avatars.
-- **Eras**: your history split into chapters wherever who you played with, where you went or how much you played changed the most. Each era says *why* it started (for example "you played 14 h a week before and 36 h after").
-- **People**: who you spend the most time with, friend circles, who is getting closer or drifting, invites, the friend explorer.
-- **Deep dive**: 20 behaviour types (Night Owl, Explorer, Cinema Buff…), a radar of your type, world lifelines, every game launch, and more.
-- **Animated reviews**: lifetime, per year and per month, like a year-in-review story. In the lifetime review you can explore every era or skip ahead.
-- **Export**: save the whole report as one HTML file.
-- Every section folds away. Reopening it plays its animation again. Animations can be switched off.
+---
 
-| Review | Deep dive |
+## ✨ Animated reviews
+
+Press **Lifetime review**, **Year review** or **Monthly review** and your history plays back as a full-screen story,
+one slide at a time, with counting numbers, racing bars and confetti.
+
+| | |
 | --- | --- |
-| ![Top worlds in the lifetime review](docs/screenshots/review_worlds.png) | ![Behaviour types](docs/screenshots/deep_dive.png) |
-| ![An era slide](docs/screenshots/review_era.png) | |
+| ![Total hours](docs/screenshots/review_intro.png) | ![Top worlds](docs/screenshots/review_worlds.png) |
+| **How long you've really played**, from Steam's own counter | **Your top worlds**, racing to the finish |
+| ![Your clock](docs/screenshots/review_clock.png) | ![Every day of the year](docs/screenshots/year_calendar.png) |
+| **When you play**, on a 24-hour clock | **Every day of the year**, with your longest streak and biggest day |
+| ![People this month](docs/screenshots/month_people.png) | ![An era](docs/screenshots/review_era.png) |
+| **Your people** each month, with who's new and who moved up | **Your eras**, and exactly why each one started |
 
-## Download and run
+## 📖 Your eras
 
-1. Download `VRCStatsViewer-<version>-windows.zip` from [Releases](../../releases) and unzip it anywhere.
-2. Double-click `VRCStatsViewer.exe`.
+Your history is split into chapters wherever your life in VRChat changed: new friends, new hangouts, playing more or less,
+staying up later. Each era gets a name like *The Night Owl era* or *The Party Animal era*, plus the reasons it began,
+for example *"you played 14 h a week before and 36 h a week after"*.
 
-Windows may warn that the app comes from an unknown publisher, because it isn't code-signed. Choose **More info → Run anyway**,
-or [build it yourself](#run-from-source). You can check a download against the `.sha256` file published next to it.
+In the lifetime review you can **explore every era** or **skip straight ahead**.
 
-For the full history you need [VRCX](https://vrcx.app) (the free VRChat companion app) installed and running while you play.
-VRCStatsViewer reads what VRCX has logged so far. It doesn't need to run while you play.
+## 👥 The people around you
 
-## Privacy: what it reads and what goes online
-
-| Source | Where | Used for |
-| --- | --- | --- |
-| VRCX database | `%APPDATA%\VRCX\VRCX.sqlite3` (copied, never changed) | worlds, people, friends, avatars, videos, notifications |
-| VRCX picture cache | `%APPDATA%\VRCX\ImageCache` | friend and world pictures |
-| Steam | `localconfig.vdf` and `logs\gameprocess_log.txt` | total hours, every game launch, crashes, headset |
-| VRChat logs | `%USERPROFILE%\AppData\LocalLow\VRChat\VRChat` | only when VRCX isn't installed (they keep about 2 days) |
-
-- The report is shown by a small web server that only answers this PC (`127.0.0.1`). Each launch gets a random port, a secret token and a Host-header check.
-- **The only online lookup** is the titles of YouTube videos you watched (YouTube's public oEmbed endpoint). Titles are cached in `%LOCALAPPDATA%\VRCStatsViewer`. Start with `--offline` to skip it.
-- An exported HTML file contains the names of the people and worlds in your history. Keep that in mind before you share one.
-
-## Run from source
-
-Requires Windows and Python 3.10+ (3.11 is what releases are built with).
-
-```
-git clone https://github.com/ChewyDoge/VRCStatsViewer
-cd VRCStatsViewer
-pip install -r requirements.txt
-python run.py
-```
-
-Command-line options:
-
-| Option | Does |
+| | |
 | --- | --- |
-| *(none)* | opens the desktop window (falls back to your browser if Edge WebView2 is missing) |
-| `--cli` | command-line mode: saves a copy to `Documents\VRCStatsViewer`, then serves the report in your browser until you close the window |
-| `--out FILE` | writes the report to `FILE` and exits (implies `--cli`) |
-| `--offline` | skips the YouTube title lookup |
-| `--no-open`, `--no-pause` | don't open the browser / don't wait for Enter at the end |
+| ![Top companions](docs/screenshots/companions.png) | ![Friend circles](docs/screenshots/circles.png) |
+| **Your top 30 companions**, sized by time spent together | **Your friend circles**: groups of friends who know each other |
 
-## Development
+You'll also see who you're growing closer to or drifting from, when your friends are online compared with you,
+invites and requests, friend-list changes, and a page for every friend.
 
-```
-pip install -r requirements-dev.txt
-python -m pytest                                   # pipeline, parsers and server tests on demo data
-python tools/demo_data.py --render demo/demo.html  # a full report from the invented demo history
-cd tests/js && npm ci && node report.test.js ../../demo/demo.html   # walks every review in jsdom
-python tools/screenshots.py                        # regenerates docs/screenshots from the demo report
-python tools/build.py                              # dist/VRCStatsViewer/ + release zip (+ .sha256)
-```
+## 🔍 And much more
 
-Pushing a tag like `v1.0.0` builds the app on GitHub Actions and attaches the zip to a draft release.
+| | |
+| --- | --- |
+| ![When you play](docs/screenshots/heatmap.png) | ![Your VRChat type](docs/screenshots/deep_dive.png) |
+| **When you play**, by weekday and hour | **Your VRChat type**: 20 personalities, from Night Owl to Cinema Buff |
 
-```
-src/vrcstatsviewer/
-  steam.py, vrcx.py, vrchat_logs.py   read the sources
-  eras.py, review.py, extras.py        eras + months + years, review facts, deep dive and behaviour types
-  collect.py                           runs every source into one data dict
-  report.py, server.py, app.py, cli.py page rendering, local server, desktop window, entry point
-  web/                                 template.html + report.js + the shared review / chart modules
-tools/   demo_data.py, screenshots.py, build.py
-tests/   pytest suite + tests/js (jsdom)
-```
+- Hours per week, favourite worlds, avatars you wore most, what played on video players
+- Instance types (public, friends, invite…), headsets, and how game sessions ended (including crashes)
+- Exploring vs returning to favourites, marathon sessions, milestones
+- **Export** the whole page as one file to keep or share
+- Fold away any section. Reopening it plays its animation again. Animations can be switched off.
 
-Never commit real reports or VRCX databases. `.gitignore` excludes them, and all tests use demo data.
+---
 
-## Disclaimer
+## 🚀 How to use it
 
-VRCStatsViewer is a fan-made tool. It is not made by, endorsed by or affiliated with VRChat Inc. or VRCX.
-"VRChat" is a trademark of VRChat Inc.
+1. **Install [VRCX](https://vrcx.app)** if you don't have it. It's the free VRChat companion app that remembers where you've been and who you were with. Leave it running while you play. The more history it has, the better your stats.
+2. **Download** the latest `VRCStatsViewer-…-windows.zip` from [Releases](../../releases/latest) and unzip it anywhere.
+3. **Double-click `VRCStatsViewer.exe`.** It reads your history for a few seconds and opens your stats.
 
-## License
+Open it again any time for fresh numbers. It doesn't need to run while you play.
 
-[MIT](LICENSE)
+> **Windows says "Windows protected your PC"?** That shows up for apps that aren't code-signed.
+> Click **More info → Run anyway**.
+
+**No VRCX?** It still works, but VRChat's own logs only remember the last couple of days, so you'll see much less.
+
+## 🔒 Privacy
+
+- Everything stays on your PC. Your history is never uploaded.
+- It only **reads** VRCX's and Steam's files and never changes them.
+- The one thing it looks up online is the **titles of YouTube videos** you watched.
+- An **exported** page contains the names of your friends and worlds, so think before you share it.
+
+## ❓ Questions
+
+**Is it safe to use?** It only reads files on your PC, and the full source code is in this repository.
+
+**Why are my hours higher than VRCX shows?** The big total comes from Steam, which also counts menus and loading screens.
+
+**Does it work on Quest / Mac / Linux?** It's a Windows app. It needs the PC where you play with VRCX installed.
+
+**Something looks wrong?** [Open an issue](../../issues) and describe what you see. Please don't attach exported pages, since they contain names.
+
+---
+
+<sub>VRCStatsViewer is a fan-made tool, not made by or affiliated with VRChat Inc. or VRCX. "VRChat" is a trademark of VRChat Inc.
+· [MIT License](LICENSE) · [Running from source and development](docs/DEVELOPMENT.md)</sub>
