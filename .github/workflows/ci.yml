@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: python -m pyflakes src tools tests run.py
+      - name: Python tests (demo data only)
+        run: python -m pytest -q
+      - name: Build the demo report
+        run: python tools/demo_data.py --render demo/demo.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Page test (jsdom)
+        working-directory: tests/js
+        run: |
+          npm ci
+          node report.test.js ../../demo/demo.html
