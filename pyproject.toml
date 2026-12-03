@@ -1,0 +1,25 @@
+[project]
+name = "vrcstatsviewer"
+version = "1.0.0"
+description = "A personal VRChat stats report built from files already on your PC (VRCX + Steam). Nothing is uploaded."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["pywebview>=6.2", "pillow>=10"]
+classifiers = ["Operating System :: Microsoft :: Windows", "License :: OSI Approved :: MIT License"]
+
+[project.scripts]
+vrcstatsviewer = "vrcstatsviewer.cli:entry"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vrcstatsviewer = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

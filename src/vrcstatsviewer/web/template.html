@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VRCStatsViewer</title>
+<style>
+:root{--ok:#1f8a4c;--bg:#f6f5f2;--panel:#fff;--ink:#16161a;--muted:#5d5d66;--line:#e2e0da;--grid:#ecebe6;--accent:#257de0;--quiet:#bdbcc6;--bad:#d2442f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ok:#4cc38a;--bg:#121216;--panel:#1b1b21;--ink:#ececf1;--muted:#a0a0ab;--line:#2c2c35;--grid:#26262e;--accent:#338ced;--quiet:#4a4a56;--bad:#ff7a63;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:32px max(4vw,16px) 48px;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+header>div{flex:1 1 440px}
+h1{font:600 clamp(28px,4vw,40px)/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em}
+.lede{margin:8px 0 0;max-width:72ch}
+.lede b{font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;font-size:13px;padding:9px 14px;border:0;background:none;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.k span,.k small{display:block;font-size:13px;color:var(--muted)}
+.k b{display:block;font:400 30px/1.2 Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+.fig{position:relative;min-height:260px}
+.fig svg{display:block;width:100%}
+.fig text{fill:var(--muted);font-size:12px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{position:relative;height:14px;background:var(--grid);border-radius:2px;overflow:hidden}
+.bar .f{position:absolute;left:0;top:0;height:100%;border-radius:2px}
+.bar .v{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);min-width:4.5em;text-align:right}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 4px 0 0}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:6px;padding:5px 8px;font-size:12px;white-space:nowrap;z-index:3}
+.empty{font-size:13px;color:var(--muted)}
+.vx-root:not([hidden]){display:contents}
+:root,.vx-root{--vx-bg:var(--bg);--vx-panel:var(--panel);--vx-ink:var(--ink);--vx-muted:var(--muted);--vx-line:var(--line);--vx-accent:var(--accent)}
+.vx-root>.vx-grid{margin:0}
+.band{font:400 clamp(22px,3vw,28px)/1.2 Georgia,serif;margin:14px 0 -4px;padding-top:18px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+.rv-btn{font:inherit;font-weight:700;font-size:15px;color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;background:linear-gradient(135deg,#7b2ff7,#f107a3);box-shadow:0 4px 18px rgba(123,47,247,.35);transition:transform .15s ease,box-shadow .15s ease}
+.rv-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(241,7,163,.4)}
+.rv-btn:focus-visible{outline:2px solid var(--focus-ring,#7b2ff7);outline-offset:3px}
+.rf{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rf-btn{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.rf-btn:hover{border-color:var(--ink)}
+.rf-btn[disabled]{opacity:.6;cursor:progress}
+.rf-btn.spin::first-letter{display:inline-block}
+.rf-stamp{font-size:12px;color:var(--muted)}
+.rf-auto{font-size:12px;min-height:44px}
+.rv-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.pic{display:inline-grid;place-items:center;border-radius:50%;background-size:cover;background-position:center;vertical-align:middle;margin-right:8px;font-weight:700;color:#fff;flex:none;line-height:1;overflow:hidden}
+.namecell{display:flex;align-items:center}
+.rv-btn.alt{background:linear-gradient(135deg,#0061ff,#38c6d9);box-shadow:0 4px 18px rgba(0,97,255,.3)}
+.rv-month{display:inline-flex;gap:6px;align-items:center}
+
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.inp{font:inherit;font-size:16px;padding:8px 10px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 200px;max-width:320px}
+.sel{flex:0 1 auto}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;min-height:40px}
+.tablewrap{max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td:first-child{white-space:normal;min-width:9em}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tbl tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600}
+.fname{font:400 clamp(24px,3vw,32px)/1.15 Georgia,serif!important;margin:0 0 4px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mini>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.mini span{display:block;font-size:13px;color:var(--muted)}
+.mini b{display:block;font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mini b.small{font-size:14px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+details{font-size:13px;color:var(--muted)}
+footer{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">Your VRChat stats</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="rv-tools">
+    <span class="rf" id="refreshTools"><button type="button" class="rf-btn" id="exportBtn" hidden title="Save this report as one HTML file that opens in any browser">⤓ Export</button><span class="rf-stamp" id="stamp" role="status"></span></span>
+    <span id="motionSlot"></span>
+    <button type="button" class="rv-btn" id="reviewBtn" hidden>▶ Lifetime review</button>
+    <span class="rv-month" id="monthTools" hidden><select class="inp sel" id="monthSel" aria-label="Month to review"></select><button type="button" class="rv-btn alt" id="monthBtn">▶ Monthly review</button></span>
+    <span class="rv-month" id="yearTools" hidden><select class="inp sel" id="yearSel" aria-label="Year to review"></select><button type="button" class="rv-btn" id="yearBtn" style="background:linear-gradient(135deg,#ff512f,#f09819);box-shadow:0 4px 18px rgba(255,81,47,.3)">▶ Year review</button></span>
+    <div class="seg" role="group" aria-label="Period">
+      <button type="button" data-p="all" aria-pressed="true">All time</button>
+      <button type="button" data-p="90" aria-pressed="false">Last 90 days</button>
+      <button type="button" data-p="30" aria-pressed="false">Last 30 days</button>
+    </div>
+    </div>
+  </header>
+
+  <section class="card" id="erasCard" hidden>
+    <h2>Your eras</h2>
+    <p class="sub">Your history split into chapters wherever who you played with, where you went, and how much you played shifted the most. Block height is hours per day played; width is how long the era lasted.</p>
+    <div id="erasBox"></div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="two">
+    <div class="card"><h2>Hours in-world each week</h2><p class="sub">Time inside worlds, by the week each visit started. Point at a bar for the figure.</p><div class="fig" id="weekly"></div></div>
+    <div class="card"><h2>When you play</h2><p class="sub">In-world hours by weekday and hour, local time. Darker is more.</p><div class="fig" id="heat"></div></div>
+  </section>
+
+  <section class="row">
+    <div class="card"><h2>Where the time went</h2><p class="sub">Your top 20 worlds in the selected period, sized by hours. Darker means more. Point at one for visits and average stay.</p><div class="bars" id="worlds"></div></div>
+    <div class="card">
+      <h2>Who you play with</h2><p class="sub">Share of in-world hours by instance type. Friends+ is the "hidden" type.</p><div class="bars" id="inst"></div>
+      <h2 style="margin-top:20px">People seen per month</h2>
+      <p class="sub">Everyone in your instances each month, split by whether it was the first time you'd seen them. All time.</p>
+      <div class="bars" id="people"></div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card"><h2>Avatars you wore most</h2><p class="sub">Your 12 most-worn avatars by hours, all time. The Avatars section further down has every one.</p><div class="bars" id="avatars"></div></div>
+    <div class="card">
+      <h2>How sessions end</h2><p class="sub" id="sessSub">Each VRChat game process Steam started in the selected period.</p><div class="bars" id="exits"></div>
+      <h2 style="margin-top:20px">Headset</h2><div class="bars" id="headsets"></div>
+      <p class="note" id="sessNote"></p>
+    </div>
+  </section>
+
+  <section class="card"><h2>What played on in-world video players</h2><p class="sub">Share of everything video players loaded in your instances, by site, all time.</p><div class="bars" id="video"></div></section>
+
+  <h2 class="band" id="yearBand">Your year</h2>
+  <section class="card"><h2>Every day you played</h2><p class="sub" id="calSub">One square per day, darker for more hours in-world, all time.</p><div class="fig" id="calendar" style="min-height:0"></div></section>
+
+  <div id="socialBlock">
+  <h2 class="band">The people around you</h2>
+  <section class="row">
+    <div class="card"><h2>How busy your instances are</h2><p class="sub" id="crowdSub">For each month, the typical number of other people in a visit and the biggest crowd you were in. Log scale.</p><div class="bars" id="crowds"></div></div>
+    <div class="card">
+      <h2>Regulars vs strangers</h2><p class="sub">Everyone you've shared an instance with, grouped by how many different days you've seen them. Left: how many people. Right: hours together with them, added up. Each side has its own scale.</p><div class="bars" id="regulars"></div>
+      <h2 style="margin-top:20px">How long encounters last</h2><p class="sub">Each time someone shared an instance with you, by how long you overlapped.</p><div class="bars" id="hangouts"></div>
+    </div>
+  </section>
+  <section class="card"><h2>Your top 30 companions</h2><p class="sub" id="compSub"><span id="compText">Sized by hours in the same instance, all time. Click a face to open that person.</span></p><div class="fig" id="companions" style="min-height:220px"></div></section>
+
+  <h2 class="band">Friends</h2>
+  <section class="two" id="netBlock">
+    <div class="card"><h2>Your friend circles</h2><p class="sub">Each dot is a friend, linked to the friends you share. Colours are circles of people who know each other; ringed and named dots are your top companions. Point at a dot for a name, click it to open that friend.</p><div class="fig" id="network" style="min-height:360px"></div></div>
+    <div class="card"><h2>Which circles you spend time with</h2><p class="sub">Hours together with each circle's members, all time.</p><div class="bars" id="circles"></div></div>
+  </section>
+  <section class="row">
+    <div class="card"><h2>Friend count over time</h2><p class="sub" id="growthSub">Friends on your list over time, with days you added (up) or removed (down) friends.</p><div class="fig" id="growth"></div></div>
+    <div class="card"><h2>When your friends are on, and when you are</h2><p class="sub">Two 24-hour dials: your in-world hours in the selected period, and the average number of friends online at each hour. Longer, darker wedges mean more.</p><div class="fig" id="overlap"></div></div>
+  </section>
+  <section class="row">
+    <div class="card"><h2>Where your friends hang out</h2><p class="sub">Worlds visited by the most different friends while VRCX was open. Across: how many different friends were seen there. Up: your own hours (log scale). The shaded corner holds friend favourites you've barely tried.</p><div class="bars" id="fworlds"></div></div>
+    <div class="card"><h2>Invites and requests</h2><p class="sub">Invites you received and requests for an invite from you, per month.</p><div class="bars" id="invites"></div></div>
+  </section>
+  </div>
+
+  <div id="explorerBlock">
+  <h2 class="band">Friend explorer</h2>
+  <section class="card">
+    <h2>Everyone on your friends list</h2>
+    <p class="sub">Search, sort, and click a name to open their detail below. Change compares hours together in the last 90 days with the 90 days before.</p>
+    <div class="ctrls">
+      <input class="inp" id="fSearch" type="search" placeholder="Search names" aria-label="Search names" autocomplete="off">
+      <select class="inp sel" id="fSort" aria-label="Sort by">
+        <option value="together">Most time together</option>
+        <option value="recent">Most time, last 90 days</option>
+        <option value="rise">Growing closer</option>
+        <option value="drop">Drifting apart</option>
+        <option value="invites">Most invites from them</option>
+        <option value="online">Most time online</option>
+        <option value="newest">Newest friends</option>
+        <option value="stale">Longest since you hung out</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="fOnly" checked> Friends only</label>
+    </div>
+    <div class="tablewrap">
+      <table class="tbl">
+        <thead><tr><th>Name</th><th class="num">Together</th><th class="num">Days</th><th class="num">Last 90 d</th><th class="num">Change</th><th>Last together</th><th>Friend since</th><th>Circle</th></tr></thead>
+        <tbody id="fRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="friendDetail">
+    <h2 class="fname" id="fdName"></h2>
+    <p class="sub" id="fdLine"></p>
+    <div class="mini" id="fdMini"></div>
+    <div class="two" style="margin-top:16px">
+      <div><h2>Time together each week</h2><p class="sub">Hours you were in the same instance, by week, all time.</p><div class="fig" id="fdWeekly" style="min-height:220px"></div></div>
+      <div><h2>Worlds you share most</h2><p class="sub">Hours together by world, all time.</p><div class="bars" id="fdWorlds"></div></div>
+    </div>
+    <h2 style="margin-top:16px">When they're online vs when you play</h2><p class="sub">Their online hours by hour of day (all logged time) next to your in-world hours (selected period).</p>
+    <div class="fig" id="fdHours" style="min-height:220px"></div>
+  </section>
+
+  <section class="row">
+    <div class="card"><h2>Growing closer</h2><p class="sub">Friends with the biggest rise in hours together, last 90 days vs the 90 before. Click a name to open it.</p><div class="bars" id="closer"></div></div>
+    <div class="card"><h2>Drifting apart</h2><p class="sub">Friends with the biggest drop in hours together over the same windows.</p><div class="bars" id="drifting"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Friend list changes</h2>
+    <p class="sub">Every add, removal, rename and trust-rank change VRCX logged, newest first.</p>
+    <div class="ctrls">
+      <select class="inp sel" id="evKind" aria-label="Kind of change">
+        <option value="">All changes</option><option value="Added">Added</option><option value="Removed">Removed</option><option value="Renamed">Renamed</option><option value="Trust rank changed">Trust rank changed</option>
+      </select>
+    </div>
+    <div class="tablewrap" style="max-height:360px">
+      <table class="tbl"><thead><tr><th>Date</th><th>Change</th><th>Name</th><th>Detail</th></tr></thead><tbody id="evRows"></tbody></table>
+    </div>
+  </section>
+  </div>
+
+  <h2 class="band">World habits</h2>
+  <section class="row">
+    <div class="card"><h2>Exploring or returning</h2><p class="sub">Worlds you visited each month, split into ones new to you and ones you'd been to before. All time.</p><div class="bars" id="novelty"></div></div>
+    <div class="card"><h2>How many worlds per night</h2><p class="sub" id="sitSub">Sittings split wherever you were out of worlds for 45 minutes or more, selected period.</p><div class="bars" id="sittings"></div></div>
+  </section>
+
+  <details>
+    <summary>How these numbers were made</summary>
+    <ul>
+      <li>Lifetime and 2-week hours are Steam's own playtime counter, which includes menus and loading.</li>
+      <li>In-world time, worlds, avatars, people and videos come from VRCX's local database when VRCX is installed, otherwise from VRChat's own logs, which only keep a few days.</li>
+      <li>Launches, crashes and headsets come from Steam's process log. A crash is an exit with a Windows error code such as 0xC0000005. "No exit logged" means Steam or the PC went down first.</li>
+      <li>Crowds, time together, regulars, companions, friends, invites and circles come from VRCX's join/leave log, friend feeds, notifications and mutual-friend graph. Circles are found with Louvain community detection.</li>
+      <li>Periods count back from the latest record. Names are the display names VRCX last saw. This file was made on your PC and nothing was uploaded.</li>
+    </ul>
+  </details>
+  <div id="extrasBox" class="vx-root" hidden></div>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/*__MODULES__*/
+
+</script>
+<script>
+/*__REPORT__*/
+</script>
+</body>
+</html>
