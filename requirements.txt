@@ -1,0 +1,4 @@
+# Needed to run from source. pywebview gives the desktop window (it falls back to your browser without it);
+# Pillow turns VRCX's cached pictures into thumbnails (pictures are skipped without it).
+pywebview==6.2.1
+pillow==13.0.0

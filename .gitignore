@@ -1,0 +1,25 @@
+# build output
+build/
+dist/
+*.spec
+*.zip
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+
+# generated reports and demo files (never commit anyone's real data)
+demo/
+*.report.html
+vrcstats_*.html
+VRCStatsViewer *.html
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# local tooling
+.venv/
+.vscode/
+.idea/
+.claude/

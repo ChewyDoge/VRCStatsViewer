@@ -1,0 +1,7 @@
+{
+  "name": "vrcstatsviewer-js-tests",
+  "private": true,
+  "description": "jsdom smoke test for the built report page",
+  "scripts": { "test": "node report.test.js ../../demo/demo.html" },
+  "devDependencies": { "jsdom": "24.1.3" }
+}
