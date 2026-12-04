@@ -8,7 +8,6 @@ made from the history VRCX and Steam already keep on your PC.</p>
   <img alt="Free and open source" src="https://img.shields.io/badge/free-open%20source-2ea44f?style=flat-square">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
   <img alt="No account needed" src="https://img.shields.io/badge/account-not%20needed-8143e6?style=flat-square">
-  <img alt="Stays on your PC" src="https://img.shields.io/badge/data-stays%20on%20your%20PC-ff7b42?style=flat-square">
 </p>
 
 <p align="center"><a href="../../releases/latest"><b>⬇&nbsp;&nbsp;Download for Windows</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;free, nothing to install</p>
